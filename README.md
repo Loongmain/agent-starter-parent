@@ -16,7 +16,7 @@
 | `org.springframework.boot:spring-boot-dependencies` | `${spring-boot.version}` = `4.2.0` |
 | `io.agentscope:agentscope-core` | `${agentscope.version}` = `2.0.5` |
 | `io.agentscope:agentscope-extensions-model-*` | `${agentscope.version}` = `2.0.5` |
-| `com.wooloong:chat-model-router` | `${chat-model-router.version}` |
+| `io.github.waein:chat-model-router` | `${chat-model-router.version}` |
 
 子 Starter 只声明依赖坐标，不写版本号；依赖版本统一由本 POM 的 `dependencyManagement` 管理。
 新增子 Starter 时，在 `<properties>` 中增加其发版版本属性，并在 `dependencyManagement` 中增加对应坐标。
@@ -27,16 +27,16 @@
 先在本机安装父 POM，或者确保它能从 Maven 仓库解析：
 
 ```bash
-mvn -f model-router-starter/pom.xml clean install
+mvn -f model-router-starter/pom.xml clean install -Dgpg.skip=true
 ```
 
 子项目 POM：
 
 ```xml
 <parent>
-    <groupId>com.wooloong</groupId>
+    <groupId>io.github.waein</groupId>
     <artifactId>model-router-starter</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <relativePath>../model-router-starter/pom.xml</relativePath>
 </parent>
 ```
@@ -55,9 +55,9 @@ mvn -f model-router-starter/pom.xml clean install
 <dependencyManagement>
     <dependencies>
         <dependency>
-            <groupId>com.wooloong</groupId>
+            <groupId>io.github.waein</groupId>
             <artifactId>model-router-starter</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
+            <version>0.1.0</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -69,22 +69,72 @@ mvn -f model-router-starter/pom.xml clean install
 
 ```xml
 <dependency>
-    <groupId>com.wooloong</groupId>
+    <groupId>io.github.waein</groupId>
     <artifactId>chat-model-router</artifactId>
 </dependency>
 ```
 
-## 发布流程
+## 发布到 Maven Central
 
-父项目和子项目分别发版。建议流程：
+父 POM 已经配置：
 
-1. 修改子项目 `<version>`，并同步修改父 POM 的 `chat-model-router.version`；
-2. 如果父 POM 自身有变更，提升父 POM 的 `<version>`，并同步修改子项目 `<parent><version>`；
-3. 先在本地 `mvn clean install` 父 POM，保证子项目能解析到最新的依赖管理；
-4. `mvn clean deploy` 发布子 Starter；
-5. 最后 `mvn clean deploy` 发布父 POM。
+- `io.github.waein` namespace 与 Apache-2.0 元数据；
+- `maven-gpg-plugin`，在 `verify` 阶段签名；
+- `central-publishing-maven-plugin`，`publishingServerId=central`、自动发布并等待发布完成；
+- source/javadoc 插件的版本管理（子项目负责生成对应构件）。
 
-发布前请按实际仓库配置父 POM 的 `distributionManagement` 和 Maven `settings.xml` 凭据。
+发布前请确认：
+
+1. Central Portal 中 `io.github.waein` 已完成 namespace 验证；
+2. Maven 的 `settings.xml`（用户级或全局）中已配置 server id 为 `central` 的 Portal User Token；
+3. 本机已安装 GPG，已生成密钥，并将公钥发布到 `keyserver.ubuntu.com`；
+4. IDEA 使用的 Maven 与 `settings.xml` 是同一份，能读取到 `central` server 和 GPG 密钥。
+5. 使用 Maven 3.x（当前验证版本为 3.10.2）；`central-publishing-maven-plugin:0.12.0` 尚不支持 Maven 4.x。
+
+GPG 生成与公钥发布：
+
+```bash
+# macOS 如未安装 GPG，可先执行：brew install gnupg pinentry-mac
+gpg --full-generate-key
+gpg --list-secret-keys --keyid-format=long
+gpg --keyserver keyserver.ubuntu.com --send-keys <KEY_ID>
+```
+
+本地不发布时的构建可以跳过签名：
+
+```bash
+mvn -f model-router-starter/pom.xml clean verify -Dgpg.skip=true
+```
+
+正式发布时先发布父 POM，再发布子项目。原因是子项目的 `<parent>` 需要从 Maven Central 解析到父 POM。
+父 POM 设置了 `autoPublish=true` 和 `waitUntil=published`，执行 `deploy` 后会等待发布完成：
+
+```bash
+mvn -f model-router-starter/pom.xml clean deploy
+mvn -f chat-model-router/pom.xml clean deploy
+```
+
+在 IDEA 中也可以直接发布：
+
+1. 打开 `model-router-starter` 项目，在 Maven 工具窗口执行 Lifecycle 的 `clean`，再执行 `deploy`；
+2. 等待控制台出现发布完成；
+3. 打开 `chat-model-router` 项目，同样执行 `clean` → `deploy`。
+
+发布前请确保 IDEA 的 Maven 设置使用了带有 `central` server 的 `settings.xml`，并且 GPG 私钥对本机用户可用。
+`central-publishing-maven-plugin` 会接管 `mvn deploy`，不需要配置 `distributionManagement`。
+
+下次发版时同步修改：
+
+- 父 POM 的 `<version>`；
+- 父 POM 的 `chat-model-router.version`；
+- 子项目的 `<version>`；
+- 子项目 `<parent><version>`。
+
+已经发布到 Maven Central 的版本不能覆盖，修改只能通过提升版本号重新发布。
+
+## License
+
+本项目使用 [Apache License, Version 2.0](LICENSE)。
 
 ## 关联项目
 

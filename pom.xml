@@ -4,13 +4,36 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.wooloong</groupId>
+    <groupId>io.github.waein</groupId>
     <artifactId>model-router-starter</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <packaging>pom</packaging>
 
     <name>model-router-starter</name>
     <description>Parent and dependency management for independent model-router starters</description>
+    <url>https://github.com/Waein/model-router-starter</url>
+
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <id>waein</id>
+            <name>waein</name>
+            <email>loongseek@gmail.com</email>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:https://github.com/Waein/model-router-starter.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/Waein/model-router-starter.git</developerConnection>
+        <url>https://github.com/Waein/model-router-starter</url>
+    </scm>
 
     <!--
       This project is intentionally NOT an aggregator. Each starter is an independent
@@ -31,7 +54,13 @@
         <agentscope.version>2.0.5</agentscope.version>
 
         <!-- Independent release versions of the model-router starters -->
-        <chat-model-router.version>1.0.0-SNAPSHOT</chat-model-router.version>
+        <chat-model-router.version>0.1.0</chat-model-router.version>
+
+        <!-- Publishing plugin versions -->
+        <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
+        <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
+        <maven-source-plugin.version>3.4.0</maven-source-plugin.version>
+        <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
     </properties>
 
     <dependencyManagement>
@@ -79,7 +108,7 @@
 
             <!-- Child starter release coordinates -->
             <dependency>
-                <groupId>com.wooloong</groupId>
+                <groupId>io.github.waein</groupId>
                 <artifactId>chat-model-router</artifactId>
                 <version>${chat-model-router.version}</version>
             </dependency>
@@ -108,7 +137,46 @@
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>3.6.1</version>
                 </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-source-plugin</artifactId>
+                    <version>${maven-source-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-javadoc-plugin</artifactId>
+                    <version>${maven-javadoc-plugin.version}</version>
+                </plugin>
             </plugins>
         </pluginManagement>
+
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-gpg-plugin</artifactId>
+                <version>${maven-gpg-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>sign-artifacts</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>sign</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.sonatype.central</groupId>
+                <artifactId>central-publishing-maven-plugin</artifactId>
+                <version>${central-publishing-maven-plugin.version}</version>
+                <extensions>true</extensions>
+                <configuration>
+                    <publishingServerId>central</publishingServerId>
+                    <autoPublish>true</autoPublish>
+                    <waitUntil>published</waitUntil>
+                </configuration>
+            </plugin>
+        </plugins>
     </build>
 </project>
