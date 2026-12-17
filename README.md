@@ -4,7 +4,7 @@
 它负责两类版本：
 
 1. **依赖坐标版本**：Spring Boot 4.2.0、AgentScope Java 2.0.5，以及各模型扩展模块；
-2. **子 Starter 发版版本**：例如 `chat-model-router.version`。
+2. **子 Starter 发版版本**：例如 `chat-model-router.version`、`embedding-rerank-router.version`。
 
 它不是聚合工程。`chat-model-router` 等子 Starter 是 **独立项目**，以本 POM 作为 Maven parent，
 但不会被本项目的 `<modules>` 一起构建。
@@ -19,7 +19,9 @@
 | `org.springframework.boot:spring-boot-dependencies` | `${spring-boot.version}` = `4.2.0` |
 | `io.agentscope:agentscope-core` | `${agentscope.version}` = `2.0.5` |
 | `io.agentscope:agentscope-extensions-model-*` | `${agentscope.version}` = `2.0.5` |
+| `io.agentscope:agentscope-extensions-rag-simple` | `${agentscope.version}` = `2.0.5` |
 | `io.github.loongmain:chat-model-router` | `${chat-model-router.version}` |
+| `io.github.loongmain:embedding-rerank-router` | `${embedding-rerank-router.version}` |
 
 子 Starter 只声明依赖坐标，不写版本号；依赖版本统一由本 POM 的 `dependencyManagement` 管理。
 新增子 Starter 时，在 `<properties>` 中增加其发版版本属性，并在 `dependencyManagement` 中增加对应坐标。
@@ -102,8 +104,8 @@ mvn -f model-router-starter/pom.xml clean install -Dgpg.skip=true
 ```
 
 snapshot 可以重复覆盖，Central 会清理长期未更新的旧 snapshot（目前约 90 天），
-并且 snapshot 不经过正式发布校验。验证通过后，把父 POM、`chat-model-router.version`、
-子项目 parent 版本和子项目自身版本统一改为 `0.1.0`，再按下面的正式发布流程发布。
+并且 snapshot 不经过正式发布校验。验证通过后，把父 POM、各子项目版本属性、
+各子项目 parent 版本和子项目自身版本统一改为 `0.1.0`，再按下面的正式发布流程发布。
 
 使用 Maven 3.10+ 时，snapshot 发布走 Maven 的 snapshot 仓库凭证匹配，需要在
 `settings.xml` 的 `central` server 中声明 Central Portal 的 origin：
@@ -161,13 +163,14 @@ mvn -f model-router-starter/pom.xml clean verify -Dgpg.skip=true
 ```bash
 mvn -f model-router-starter/pom.xml clean deploy
 mvn -f chat-model-router/pom.xml clean deploy
+mvn -f embedding-rerank-router/pom.xml clean deploy
 ```
 
 在 IDEA 中也可以直接发布：
 
 1. 打开 `model-router-starter` 项目，在 Maven 工具窗口执行 Lifecycle 的 `clean`，再执行 `deploy`；
 2. 等待控制台出现发布完成；
-3. 打开 `chat-model-router` 项目，同样执行 `clean` → `deploy`。
+3. 打开需要发布的子项目（`chat-model-router`、`embedding-rerank-router`），同样执行 `clean` → `deploy`。
 
 发布前请确保 IDEA 的 Maven 设置使用了带有 `central` server 的 `settings.xml`，并且 GPG 私钥对本机用户可用。
 `central-publishing-maven-plugin` 会接管 `mvn deploy`，不需要配置 `distributionManagement`。
@@ -175,9 +178,9 @@ mvn -f chat-model-router/pom.xml clean deploy
 下次发版时同步修改：
 
 - 父 POM 的 `<version>`；
-- 父 POM 的 `chat-model-router.version`；
-- 子项目的 `<version>`；
-- 子项目 `<parent><version>`。
+- 父 POM 中各子项目的版本属性，例如 `chat-model-router.version`、`embedding-rerank-router.version`；
+- 各子项目的 `<version>`；
+- 各子项目 `<parent><version>`。
 
 已经发布到 Maven Central 的版本不能覆盖，修改只能通过提升版本号重新发布。
 
@@ -188,3 +191,4 @@ mvn -f chat-model-router/pom.xml clean deploy
 ## 关联项目
 
 - `chat-model-router` — 配置驱动的多厂商 Chat Model Starter，以本 POM 作为 Maven parent。
+- `embedding-rerank-router` — 配置驱动的多厂商 Embedding / Rerank 模型 Starter，以本 POM 作为 Maven parent。

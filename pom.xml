@@ -55,6 +55,7 @@
 
         <!-- Independent release versions of the model-router starters -->
         <chat-model-router.version>0.1.0-SNAPSHOT</chat-model-router.version>
+        <embedding-rerank-router.version>0.1.0-SNAPSHOT</embedding-rerank-router.version>
 
         <!-- Publishing plugin versions -->
         <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
@@ -105,12 +106,22 @@
                 <artifactId>agentscope-extensions-model-ollama</artifactId>
                 <version>${agentscope.version}</version>
             </dependency>
+            <dependency>
+                <groupId>io.agentscope</groupId>
+                <artifactId>agentscope-extensions-rag-simple</artifactId>
+                <version>${agentscope.version}</version>
+            </dependency>
 
             <!-- Child starter release coordinates -->
             <dependency>
                 <groupId>io.github.loongmain</groupId>
                 <artifactId>chat-model-router</artifactId>
                 <version>${chat-model-router.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.loongmain</groupId>
+                <artifactId>embedding-rerank-router</artifactId>
+                <version>${embedding-rerank-router.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
