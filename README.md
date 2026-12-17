@@ -9,6 +9,9 @@
 它不是聚合工程。`chat-model-router` 等子 Starter 是 **独立项目**，以本 POM 作为 Maven parent，
 但不会被本项目的 `<modules>` 一起构建。
 
+当前版本为 `0.1.0-SNAPSHOT`，用于先发布到 Central Portal 的 snapshot 仓库进行联调验证；
+验证通过后再改为 `0.1.0` 正式发布。
+
 ## 管理的内容
 
 | 坐标 | 版本来源 |
@@ -16,7 +19,7 @@
 | `org.springframework.boot:spring-boot-dependencies` | `${spring-boot.version}` = `4.2.0` |
 | `io.agentscope:agentscope-core` | `${agentscope.version}` = `2.0.5` |
 | `io.agentscope:agentscope-extensions-model-*` | `${agentscope.version}` = `2.0.5` |
-| `io.github.loongmen:chat-model-router` | `${chat-model-router.version}` |
+| `io.github.loongmain:chat-model-router` | `${chat-model-router.version}` |
 
 子 Starter 只声明依赖坐标，不写版本号；依赖版本统一由本 POM 的 `dependencyManagement` 管理。
 新增子 Starter 时，在 `<properties>` 中增加其发版版本属性，并在 `dependencyManagement` 中增加对应坐标。
@@ -34,9 +37,9 @@ mvn -f model-router-starter/pom.xml clean install -Dgpg.skip=true
 
 ```xml
 <parent>
-    <groupId>io.github.loongmen</groupId>
+    <groupId>io.github.loongmain</groupId>
     <artifactId>model-router-starter</artifactId>
-    <version>0.1.0</version>
+    <version>0.1.0-SNAPSHOT</version>
     <relativePath>../model-router-starter/pom.xml</relativePath>
 </parent>
 ```
@@ -55,9 +58,9 @@ mvn -f model-router-starter/pom.xml clean install -Dgpg.skip=true
 <dependencyManagement>
     <dependencies>
         <dependency>
-            <groupId>io.github.loongmen</groupId>
+            <groupId>io.github.loongmain</groupId>
             <artifactId>model-router-starter</artifactId>
-            <version>0.1.0</version>
+            <version>0.1.0-SNAPSHOT</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -69,23 +72,69 @@ mvn -f model-router-starter/pom.xml clean install -Dgpg.skip=true
 
 ```xml
 <dependency>
-    <groupId>io.github.loongmen</groupId>
+    <groupId>io.github.loongmain</groupId>
     <artifactId>chat-model-router</artifactId>
 </dependency>
 ```
 
-## 发布到 Maven Central
+## 使用 Central Portal Snapshot 验证
+
+`io.github.loongmain` namespace 开启 SNAPSHOT 支持后，将父项目和子项目都改为
+`0.1.0-SNAPSHOT` 并执行 `clean deploy`，`central-publishing-maven-plugin:0.12.0`
+会自动把构件上传到 Central Portal 的 snapshot 仓库，不需要额外配置 `distributionManagement`。
+
+发布顺序仍然是先父后子。验证方需要在消费项目中显式加入 snapshot 仓库：
+
+```xml
+<repositories>
+    <repository>
+        <id>central-portal-snapshots</id>
+        <name>Central Portal Snapshots</name>
+        <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+        <releases>
+            <enabled>false</enabled>
+        </releases>
+        <snapshots>
+            <enabled>true</enabled>
+        </snapshots>
+    </repository>
+</repositories>
+```
+
+snapshot 可以重复覆盖，Central 会清理长期未更新的旧 snapshot（目前约 90 天），
+并且 snapshot 不经过正式发布校验。验证通过后，把父 POM、`chat-model-router.version`、
+子项目 parent 版本和子项目自身版本统一改为 `0.1.0`，再按下面的正式发布流程发布。
+
+使用 Maven 3.10+ 时，snapshot 发布走 Maven 的 snapshot 仓库凭证匹配，需要在
+`settings.xml` 的 `central` server 中声明 Central Portal 的 origin：
+
+```xml
+<server>
+    <id>central</id>
+    <!-- username/password 保持原来的 Portal User Token -->
+    <repositoryOrigins>
+        <repositoryOrigin>https://central.sonatype.com</repositoryOrigin>
+    </repositoryOrigins>
+</server>
+```
+
+否则 Maven 3.10 会提示 `Not using credentials of server 'central'`，并可能以 401 失败。
+这是因为服务器 `central` 同时被 Maven 的默认 Maven Central 仓库使用，凭据作用域只包含了
+`https://repo.maven.apache.org`。加上上面的 origin 后，`central` token 才会被发送到
+`https://central.sonatype.com/repository/maven-snapshots/`。
+
+## 正式发布到 Maven Central
 
 父 POM 已经配置：
 
-- `io.github.loongmen` namespace 与 Apache-2.0 元数据；
+- `io.github.loongmain` namespace 与 Apache-2.0 元数据；
 - `maven-gpg-plugin`，在 `verify` 阶段签名；
 - `central-publishing-maven-plugin`，`publishingServerId=central`、自动发布并等待发布完成；
 - source/javadoc 插件的版本管理（子项目负责生成对应构件）。
 
 发布前请确认：
 
-1. Central Portal 中 `io.github.loongmen` 已完成 namespace 验证；
+1. Central Portal 中 `io.github.loongmain` 已完成 namespace 验证；
 2. Maven 的 `settings.xml`（用户级或全局）中已配置 server id 为 `central` 的 Portal User Token；
 3. 本机已安装 GPG，已生成密钥，并将公钥发布到 `keyserver.ubuntu.com`；
 4. IDEA 使用的 Maven 与 `settings.xml` 是同一份，能读取到 `central` server 和 GPG 密钥。
