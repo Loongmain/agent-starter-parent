@@ -4,7 +4,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>io.github.waein</groupId>
+    <groupId>io.github.loongmen</groupId>
     <artifactId>model-router-starter</artifactId>
     <version>0.1.0</version>
     <packaging>pom</packaging>
@@ -108,7 +108,7 @@
 
             <!-- Child starter release coordinates -->
             <dependency>
-                <groupId>io.github.waein</groupId>
+                <groupId>io.github.loongmen</groupId>
                 <artifactId>chat-model-router</artifactId>
                 <version>${chat-model-router.version}</version>
             </dependency>

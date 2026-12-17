@@ -16,7 +16,7 @@
 | `org.springframework.boot:spring-boot-dependencies` | `${spring-boot.version}` = `4.2.0` |
 | `io.agentscope:agentscope-core` | `${agentscope.version}` = `2.0.5` |
 | `io.agentscope:agentscope-extensions-model-*` | `${agentscope.version}` = `2.0.5` |
-| `io.github.waein:chat-model-router` | `${chat-model-router.version}` |
+| `io.github.loongmen:chat-model-router` | `${chat-model-router.version}` |
 
 子 Starter 只声明依赖坐标，不写版本号；依赖版本统一由本 POM 的 `dependencyManagement` 管理。
 新增子 Starter 时，在 `<properties>` 中增加其发版版本属性，并在 `dependencyManagement` 中增加对应坐标。
@@ -34,7 +34,7 @@ mvn -f model-router-starter/pom.xml clean install -Dgpg.skip=true
 
 ```xml
 <parent>
-    <groupId>io.github.waein</groupId>
+    <groupId>io.github.loongmen</groupId>
     <artifactId>model-router-starter</artifactId>
     <version>0.1.0</version>
     <relativePath>../model-router-starter/pom.xml</relativePath>
@@ -55,7 +55,7 @@ mvn -f model-router-starter/pom.xml clean install -Dgpg.skip=true
 <dependencyManagement>
     <dependencies>
         <dependency>
-            <groupId>io.github.waein</groupId>
+            <groupId>io.github.loongmen</groupId>
             <artifactId>model-router-starter</artifactId>
             <version>0.1.0</version>
             <type>pom</type>
@@ -69,7 +69,7 @@ mvn -f model-router-starter/pom.xml clean install -Dgpg.skip=true
 
 ```xml
 <dependency>
-    <groupId>io.github.waein</groupId>
+    <groupId>io.github.loongmen</groupId>
     <artifactId>chat-model-router</artifactId>
 </dependency>
 ```
@@ -78,14 +78,14 @@ mvn -f model-router-starter/pom.xml clean install -Dgpg.skip=true
 
 父 POM 已经配置：
 
-- `io.github.waein` namespace 与 Apache-2.0 元数据；
+- `io.github.loongmen` namespace 与 Apache-2.0 元数据；
 - `maven-gpg-plugin`，在 `verify` 阶段签名；
 - `central-publishing-maven-plugin`，`publishingServerId=central`、自动发布并等待发布完成；
 - source/javadoc 插件的版本管理（子项目负责生成对应构件）。
 
 发布前请确认：
 
-1. Central Portal 中 `io.github.waein` 已完成 namespace 验证；
+1. Central Portal 中 `io.github.loongmen` 已完成 namespace 验证；
 2. Maven 的 `settings.xml`（用户级或全局）中已配置 server id 为 `central` 的 Portal User Token；
 3. 本机已安装 GPG，已生成密钥，并将公钥发布到 `keyserver.ubuntu.com`；
 4. IDEA 使用的 Maven 与 `settings.xml` 是同一份，能读取到 `central` server 和 GPG 密钥。
