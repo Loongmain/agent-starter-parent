@@ -11,7 +11,7 @@
 
     <name>model-router-starter</name>
     <description>Parent and dependency management for independent model-router starters</description>
-    <url>https://github.com/Waein/model-router-starter</url>
+    <url>https://github.com/loongmen/model-router-starter</url>
 
     <licenses>
         <license>
@@ -23,16 +23,16 @@
 
     <developers>
         <developer>
-            <id>waein</id>
-            <name>waein</name>
+            <id>loongmen</id>
+            <name>loongmen</name>
             <email>loongseek@gmail.com</email>
         </developer>
     </developers>
 
     <scm>
-        <connection>scm:git:https://github.com/Waein/model-router-starter.git</connection>
-        <developerConnection>scm:git:ssh://git@github.com/Waein/model-router-starter.git</developerConnection>
-        <url>https://github.com/Waein/model-router-starter</url>
+        <connection>scm:git:https://github.com/loongmen/model-router-starter.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/loongmen/model-router-starter.git</developerConnection>
+        <url>https://github.com/loongmen/model-router-starter</url>
     </scm>
 
     <!--
