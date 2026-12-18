@@ -1,10 +1,10 @@
-# model-router-starter
+# agent-starter-parent
 
-`model-router-starter` 是 model-router 系列 Starter 的 **父 POM（parent）与版本管理中心**。
+`agent-starter-parent` 是 model-router 与 agent 系列 Starter 的 **父 POM（parent）与版本管理中心**。
 它负责两类版本：
 
 1. **依赖坐标版本**：Spring Boot 4.2.0、AgentScope Java 2.0.5，以及各模型扩展模块；
-2. **子 Starter 发版版本**：例如 `chat-model-router.version`、`embedding-rerank-router.version`、`decision-model-router.version`、`loong-agent.version`。
+2. **子 Starter 发版版本**：例如 `chat-model-router.version`、`embedding-rerank-router.version`、`decision-model-router.version`、`react-agent.version`。
 
 它不是聚合工程。`chat-model-router` 等子 Starter 是 **独立项目**，以本 POM 作为 Maven parent，
 但不会被本项目的 `<modules>` 一起构建。
@@ -24,10 +24,26 @@
 | `io.github.loongmain:chat-model-router` | `${chat-model-router.version}` |
 | `io.github.loongmain:embedding-rerank-router` | `${embedding-rerank-router.version}` |
 | `io.github.loongmain:decision-model-router` | `${decision-model-router.version}` |
-| `io.github.loongmain:loong-agent` | `${loong-agent.version}` |
+| `io.github.loongmain:react-agent` | `${react-agent.version}` |
 
 子 Starter 只声明依赖坐标，不写版本号；依赖版本统一由本 POM 的 `dependencyManagement` 管理。
 新增子 Starter 时，在 `<properties>` 中增加其发版版本属性，并在 `dependencyManagement` 中增加对应坐标。
+
+## 配置前缀
+
+所有依赖方配置统一以 `loongmain` 开头：
+
+```text
+loongmain.model-router.chat.*
+loongmain.model-router.embedding.*
+loongmain.model-router.rerank.*
+loongmain.model-router.decision.*
+loongmain.agent.*
+```
+
+例如原来的 `model-router.chat.*` 改为 `loongmain.model-router.chat.*`，原来的
+`loong-agent.*` 改为 `loongmain.agent.*`。`react-agent` 的配置根节点是
+`loongmain.agent`。
 
 ## 作为 Maven parent 使用
 
@@ -35,7 +51,7 @@
 先在本机安装父 POM，或者确保它能从 Maven 仓库解析：
 
 ```bash
-mvn -f model-router-starter/pom.xml clean install -Dgpg.skip=true
+mvn -f agent-starter-parent/pom.xml clean install -Dgpg.skip=true
 ```
 
 子项目 POM：
@@ -43,9 +59,9 @@ mvn -f model-router-starter/pom.xml clean install -Dgpg.skip=true
 ```xml
 <parent>
     <groupId>io.github.loongmain</groupId>
-    <artifactId>model-router-starter</artifactId>
+    <artifactId>agent-starter-parent</artifactId>
     <version>0.1.0-SNAPSHOT</version>
-    <relativePath>../model-router-starter/pom.xml</relativePath>
+    <relativePath>../agent-starter-parent/pom.xml</relativePath>
 </parent>
 ```
 
@@ -64,7 +80,7 @@ mvn -f model-router-starter/pom.xml clean install -Dgpg.skip=true
     <dependencies>
         <dependency>
             <groupId>io.github.loongmain</groupId>
-            <artifactId>model-router-starter</artifactId>
+            <artifactId>agent-starter-parent</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <type>pom</type>
             <scope>import</scope>
@@ -157,25 +173,25 @@ gpg --keyserver keyserver.ubuntu.com --send-keys <KEY_ID>
 本地不发布时的构建可以跳过签名：
 
 ```bash
-mvn -f model-router-starter/pom.xml clean verify -Dgpg.skip=true
+mvn -f agent-starter-parent/pom.xml clean verify -Dgpg.skip=true
 ```
 
 正式发布时先发布父 POM，再发布子项目。原因是子项目的 `<parent>` 需要从 Maven Central 解析到父 POM。
 父 POM 设置了 `autoPublish=true` 和 `waitUntil=published`，执行 `deploy` 后会等待发布完成：
 
 ```bash
-mvn -f model-router-starter/pom.xml clean deploy
+mvn -f agent-starter-parent/pom.xml clean deploy
 mvn -f chat-model-router/pom.xml clean deploy
 mvn -f embedding-rerank-router/pom.xml clean deploy
 mvn -f decision-model-router/pom.xml clean deploy
-mvn -f loong-agent/pom.xml clean deploy
+mvn -f react-agent/pom.xml clean deploy
 ```
 
 在 IDEA 中也可以直接发布：
 
-1. 打开 `model-router-starter` 项目，在 Maven 工具窗口执行 Lifecycle 的 `clean`，再执行 `deploy`；
+1. 打开 `agent-starter-parent` 项目，在 Maven 工具窗口执行 Lifecycle 的 `clean`，再执行 `deploy`；
 2. 等待控制台出现发布完成；
-3. 打开需要发布的子项目（`chat-model-router`、`embedding-rerank-router`、`decision-model-router`、`loong-agent`），同样执行 `clean` → `deploy`。
+3. 打开需要发布的子项目（`chat-model-router`、`embedding-rerank-router`、`decision-model-router`、`react-agent`），同样执行 `clean` → `deploy`。
 
 发布前请确保 IDEA 的 Maven 设置使用了带有 `central` server 的 `settings.xml`，并且 GPG 私钥对本机用户可用。
 `central-publishing-maven-plugin` 会接管 `mvn deploy`，不需要配置 `distributionManagement`。
@@ -183,7 +199,7 @@ mvn -f loong-agent/pom.xml clean deploy
 下次发版时同步修改：
 
 - 父 POM 的 `<version>`；
-- 父 POM 中各子项目的版本属性，例如 `chat-model-router.version`、`embedding-rerank-router.version`、`decision-model-router.version`、`loong-agent.version`；
+- 父 POM 中各子项目的版本属性，例如 `chat-model-router.version`、`embedding-rerank-router.version`、`decision-model-router.version`、`react-agent.version`；
 - 各子项目的 `<version>`；
 - 各子项目 `<parent><version>`。
 
@@ -198,4 +214,4 @@ mvn -f loong-agent/pom.xml clean deploy
 - `chat-model-router` — 配置驱动的多厂商 Chat Model Starter，以本 POM 作为 Maven parent。
 - `embedding-rerank-router` — 配置驱动的多厂商 Embedding / Rerank 模型 Starter，以本 POM 作为 Maven parent。
 - `decision-model-router` — 配置驱动的 AgentScope JEV 决策模型 Starter，以本 POM 作为 Maven parent。
-- `loong-agent` — 配置驱动的多 AgentScope ReActAgent Starter，可通过配置创建多个 ReActAgent，以本 POM 作为 Maven parent。
+- `react-agent` — 配置驱动的多 AgentScope ReActAgent Starter，可通过配置创建多个 ReActAgent，以本 POM 作为 Maven parent。

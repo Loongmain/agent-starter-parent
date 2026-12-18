@@ -5,13 +5,13 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>io.github.loongmain</groupId>
-    <artifactId>model-router-starter</artifactId>
+    <artifactId>agent-starter-parent</artifactId>
     <version>0.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <name>model-router-starter</name>
-    <description>Parent and dependency management for independent model-router starters</description>
-    <url>https://github.com/loongmain/model-router-starter</url>
+    <name>agent-starter-parent</name>
+    <description>Parent and dependency management for model-router and agent starters</description>
+    <url>https://github.com/loongmain/agent-starter-parent</url>
 
     <licenses>
         <license>
@@ -30,9 +30,9 @@
     </developers>
 
     <scm>
-        <connection>scm:git:https://github.com/loongmain/model-router-starter.git</connection>
-        <developerConnection>scm:git:ssh://git@github.com/loongmain/model-router-starter.git</developerConnection>
-        <url>https://github.com/loongmain/model-router-starter</url>
+        <connection>scm:git:https://github.com/loongmain/agent-starter-parent.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/loongmain/agent-starter-parent.git</developerConnection>
+        <url>https://github.com/loongmain/agent-starter-parent</url>
     </scm>
 
     <!--
@@ -53,11 +53,11 @@
         <spring-boot.version>4.2.0</spring-boot.version>
         <agentscope.version>2.0.5</agentscope.version>
 
-        <!-- Independent release versions of the model-router starters -->
+        <!-- Independent release versions of the model-router and agent starters -->
         <chat-model-router.version>0.1.0-SNAPSHOT</chat-model-router.version>
         <embedding-rerank-router.version>0.1.0-SNAPSHOT</embedding-rerank-router.version>
         <decision-model-router.version>0.1.0-SNAPSHOT</decision-model-router.version>
-        <loong-agent.version>0.1.0-SNAPSHOT</loong-agent.version>
+        <react-agent.version>0.1.0-SNAPSHOT</react-agent.version>
 
         <!-- Publishing plugin versions -->
         <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
@@ -137,8 +137,8 @@
             </dependency>
             <dependency>
                 <groupId>io.github.loongmain</groupId>
-                <artifactId>loong-agent</artifactId>
-                <version>${loong-agent.version}</version>
+                <artifactId>react-agent</artifactId>
+                <version>${react-agent.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
