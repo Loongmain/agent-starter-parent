@@ -57,6 +57,7 @@
         <chat-model-router.version>0.1.0-SNAPSHOT</chat-model-router.version>
         <embedding-rerank-router.version>0.1.0-SNAPSHOT</embedding-rerank-router.version>
         <decision-model-router.version>0.1.0-SNAPSHOT</decision-model-router.version>
+        <loong-agent.version>0.1.0-SNAPSHOT</loong-agent.version>
 
         <!-- Publishing plugin versions -->
         <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
@@ -133,6 +134,11 @@
                 <groupId>io.github.loongmain</groupId>
                 <artifactId>decision-model-router</artifactId>
                 <version>${decision-model-router.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.loongmain</groupId>
+                <artifactId>loong-agent</artifactId>
+                <version>${loong-agent.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
